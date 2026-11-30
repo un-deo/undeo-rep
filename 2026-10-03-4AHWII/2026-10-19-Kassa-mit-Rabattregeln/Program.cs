@@ -6,7 +6,9 @@ namespace KassaRechner
     {
         public static void Main(string[] args)
         {
+            Kassa kassa = new Kassa();
             string produkt;
+
             do
             {
                 Console.WriteLine("Bitte rechnungszeile im Format ProduktName;Preis;Menge eingeben oder Lehrzeile für 'Weiter':");
@@ -15,7 +17,20 @@ namespace KassaRechner
                 Console.WriteLine("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-");
                 Console.WriteLine("Eingegebenes Produkt: " + produkt);
                 Console.WriteLine("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-");
+                string[] inputParts = produkt.Split(';');
+                Console.WriteLine(inputParts[0] + " " + inputParts[1] + " " + inputParts[2]);
 
+                if (inputParts.Length == 3)
+                {
+                    decimal preis = decimal.Parse(inputParts[1].Replace(',', '.'));
+                    int menge = int.Parse(inputParts[2]);
+                    Position pos = new Position(inputParts[0].Trim(), preis, menge);
+                    kassa.Hinzufuegen(pos);
+                }
+                else
+                {
+                    Console.WriteLine("Ungültiges Format. Erwartet: ProduktName;Preis;Menge");
+                }
             } while (produkt != "");
 
             Console.WriteLine("Gib eine Rabattregel ein: ");
@@ -23,7 +38,6 @@ namespace KassaRechner
             Console.WriteLine("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-");
             Console.WriteLine("Rabattregel: " + rabattRegel);
             Console.WriteLine("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-");
-
 
         }
 
@@ -43,8 +57,7 @@ namespace KassaRechner
         }
         public decimal Summe()
         {
-            //implement
-            return;
+            return Preis * Menge;
         }
 
     }
@@ -55,9 +68,18 @@ namespace KassaRechner
         private List<Position> positionen; //check wether correct
         private IRabattRegel regel;
 
+        public Kassa()
+        {
+            positionen = new List<Position>();
+            regel = new KeinRabatt();
+        }
         public void Hinzufuegen(Position p)
         {
-            //implement
+            if (p != null)
+            {
+                positionen.Add(p);
+                Console.WriteLine(positionen.Count);
+            }
         }
 
         public void SetzeRegel(IRabattRegel r)
@@ -83,13 +105,13 @@ namespace KassaRechner
         public string Beschreibung()
         {
             //implement
-            return;
+            return "temp";
 
         }
         public decimal BerechneRabatt(List<Position> positionen)
         {
             //implement
-            return;
+            return 0.0m;
 
         }
     };
@@ -99,13 +121,13 @@ namespace KassaRechner
         public string Beschreibung()
         {
             //implement
-            return;
+            return "temp";
 
         }
         public decimal BerechneRabatt(List<Position> positionen)
         {
             //implement
-            return;
+            return 0.0m;
 
         }
     };
@@ -115,13 +137,13 @@ namespace KassaRechner
         public string Beschreibung()
         {
             //implement
-            return;
+            return "temp";
 
         }
         public decimal BerechneRabatt(List<Position> positionen)
         {
             //implement
-            return;
+            return 0.0m;
 
         }
     };
@@ -131,13 +153,13 @@ namespace KassaRechner
         public string Beschreibung()
         {
             //implement
-            return;
+            return "temp";
 
         }
         public decimal BerechneRabatt(List<Position> positionen)
         {
             //implement
-            return;
+            return 0.0m;
 
         }
     };
