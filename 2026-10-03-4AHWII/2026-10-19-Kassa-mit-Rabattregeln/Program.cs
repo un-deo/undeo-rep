@@ -1,6 +1,4 @@
 ﻿using System;
-using System.IO.Pipes;
-
 namespace KassaRechner
 {
     class Program
