@@ -29,18 +29,17 @@ namespace KassaRechner
                     }
                     catch (Exception)
                     {
-                        Console.WriteLine("Eingegebenes Format ungültig! Bitte nochmal: ");
-                        continue;
+                        Console.WriteLine($"UNGUELTIGE EINGABE: {produkt}");
+                        return;
                     }
-                    Console.WriteLine("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-");
-                    Console.WriteLine("Eingegebenes Produkt: " + produkt);
-                    Console.WriteLine("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-");
+                    
                     Position pos = new Position(inputParts[0].Trim(), preis, menge);
                     kassa.Hinzufuegen(pos);
                 }
                 else
                 {
-                    Console.WriteLine("Nicht Genug Parameter. -> Erwartet: ProduktName;Preis;Menge");
+                    Console.WriteLine($"UNGUELTIGE EINGABE: {produkt}");
+                    return;
                 }
             } while (produkt.Trim() != "");
 
@@ -48,17 +47,17 @@ namespace KassaRechner
             {
                 Console.Clear();
                 Console.WriteLine("Gib eine Rabattregel ein: ");
-                Console.WriteLine("keine");
-                Console.WriteLine("prozent [Prozentsatz]");
+                Console.WriteLine("KEINE");
+                Console.WriteLine("PROZENT [Prozentsatz]");
                 Console.WriteLine("DREI_FUER_ZWEI");
-                Console.WriteLine("AB_BETRAG [mindesMenge] [Abzug]");
+                Console.WriteLine("AB_BETRAG [grenze] [abzug]");
                 rabattRegel = Console.ReadLine() ?? "";
                 switch (rabattRegel.ToLower().Split(" ")[0])
                 {
                     case "keine":
                         kassa.SetzeRegel(new KeinRabatt());
                         Console.WriteLine("Kein Rabatt ");
-                        rabattRegel = "";               
+                        rabattRegel = "";
                         break;
 
                     case "prozent":
@@ -69,17 +68,17 @@ namespace KassaRechner
                         catch (Exception)
                         {
                             Console.Clear();
-                            Console.WriteLine("\n Ungültige Auswahl. Bitte validen Rabatt Wählen\n");
+                            Console.WriteLine($"UNBEKANNTE REGEL: {rabattRegel}");
                             return;
                         }
-                        Console.WriteLine("Prozentueller Rabatt");     
-                        rabattRegel = "";               
+                        Console.WriteLine("Prozentueller Rabatt");
+                        rabattRegel = "";
                         break;
 
                     case "drei_fuer_zwei":
                         kassa.SetzeRegel(new DreiFuerZwei());
                         Console.WriteLine("3 für 2 Angebot ");
-                        rabattRegel = "";               
+                        rabattRegel = "";
                         break;
 
                     case "ab_betrag":
@@ -90,22 +89,22 @@ namespace KassaRechner
                         }
                         catch (Exception)
                         {
-                            Console.Clear();    
-                            Console.WriteLine("\n Ungültige Auswahl. Bitte validen Rabatt Wählen\n");
-                            return;                        
+                            Console.Clear();
+                            Console.WriteLine($"UNBEKANNTE REGEL: {rabattRegel}");
+                            return;
                         }
                         Console.WriteLine("Preisverringerung ab Betrag");
-                        rabattRegel = "";               
+                        rabattRegel = "";
                         break;
 
                     default:
                         Console.Clear();
-                        Console.WriteLine("\n Ungültige Auswahl. Bitte validen Rabatt Wählen\n");
-                        break;
+                        Console.WriteLine($"UNBEKANNTE REGEL: {rabattRegel}");
+                        return;
                 }
 
             } while (rabattRegel.Trim() != "");
-          
+
             kassa.Abrechnen();
         }
 
@@ -154,7 +153,7 @@ namespace KassaRechner
         public void SetzeRegel(IRabattRegel r)
         {
             regel = r;
-           
+
         }
 
         public void Abrechnen()
@@ -167,13 +166,10 @@ namespace KassaRechner
             decimal Abzug = regel.BerechneRabatt(positionen);
             decimal ZuBezahlen = SummeVorAbzug - Abzug;
             Console.Clear();
-            Console.WriteLine("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-");
             Console.WriteLine("Zwischensumme: " + SummeVorAbzug.ToString("0.00"));
-            Console.WriteLine(regel.Beschreibung());
-            Console.WriteLine("Ersparniss: " + Abzug.ToString("0.00"));
-            Console.WriteLine("-----------------------------------------------------------------");
-            Console.WriteLine("Zu Bezahlen: " + ZuBezahlen.ToString("0.00"));
-            Console.WriteLine("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-");
+            Console.WriteLine("Regel: " + regel.Beschreibung());
+            Console.WriteLine("Rabatt: " + Abzug.ToString("0.00"));
+            Console.WriteLine("Endbetrag: " + ZuBezahlen.ToString("0.00"));
         }
     };
 
@@ -188,7 +184,7 @@ namespace KassaRechner
     {
         public string Beschreibung()
         {
-            return "Kein Rabatt wird gewährt.";
+            return "kein Rabatt";
 
         }
         public decimal BerechneRabatt(List<Position> positionen)
@@ -207,7 +203,7 @@ namespace KassaRechner
         }
         public string Beschreibung()
         {
-            return "Prozentualer Rabatt auf den Gesamtbetrag.";
+            return $"{prozentsatz}% auf alles";
 
         }
         public decimal BerechneRabatt(List<Position> positionen)
@@ -226,13 +222,13 @@ namespace KassaRechner
     {
         public string Beschreibung()
         {
-            return "Drei für zwei Angebot.";
+            return "3 zum Preis von 2";
 
         }
         public decimal BerechneRabatt(List<Position> positionen)
         {
             decimal Abzug = 0;
-            foreach(Position produktzeile in positionen)
+            foreach (Position produktzeile in positionen)
             {
                 Abzug += produktzeile.Menge / 3 * produktzeile.Preis;
             }
@@ -253,7 +249,7 @@ namespace KassaRechner
         }
         public string Beschreibung()
         {
-            return "Ab-Betrag Rabattregel: Ab " + grenze + " Stück werden " + abzug + "€ abgezogen.";
+            return $"{abzug} Euro weniger ab {grenze} Euro";
 
         }
         public decimal BerechneRabatt(List<Position> positionen)
@@ -264,7 +260,7 @@ namespace KassaRechner
             {
                 SummeVorAbzug += produktZeile.Preis * produktZeile.Menge;
             }
-            if(SummeVorAbzug >= grenze)
+            if (SummeVorAbzug >= grenze)
             {
                 abzug = this.abzug;
             }
